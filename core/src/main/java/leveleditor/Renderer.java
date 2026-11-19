@@ -17,7 +17,7 @@ public class Renderer {
     public final OrthographicCamera camera = new OrthographicCamera();
     public final Viewport viewport = new FitViewport(viewportW, viewportH, camera);
     public final SpriteBatch batch = new SpriteBatch();
-    public final Texture pixel;
+    public final Texture texture;
     public final Rectangle grid = new Rectangle(gridX, gridY, gridW, gridH);
     public float cameraX, cameraY;
 
@@ -25,7 +25,7 @@ public class Renderer {
         Pixmap pm = new Pixmap(1, 1, Pixmap.Format.RGB565);
         pm.setColor(Color.WHITE);
         pm.fill();
-        pixel = new Texture(pm);
+        texture = new Texture(pm);
         pm.dispose();
     }
 
@@ -51,7 +51,7 @@ public class Renderer {
 
     public void rectangle(float x, float y, float width, float height, float r, float g, float b, float alpha) {
         batch.setColor(r, g, b, alpha);
-        batch.draw(pixel, x, y, width, height);
+        batch.draw(texture, x, y, width, height);
     }
 
     public void outline(float x, float y, float width, float height, float thick, float r, float g, float b, float alpha) {
@@ -67,12 +67,13 @@ public class Renderer {
 
         batch.setColor(0.9f, 0.9f, 0.9f, 1);
         for (int row = 0; row <= scene.gridHeight; row++) {
-            batch.draw(pixel, originX, originY+row*cellSize, scene.gridWidth*cellSize, 1);
+            batch.draw(texture, originX, originY+row*cellSize, scene.gridWidth*cellSize, 1);
         }
         for (int col = 0; col <= scene.gridWidth; col++) {
-            batch.draw(pixel, originX+col*cellSize, originY, 1, scene.gridHeight*cellSize);
+            batch.draw(texture, originX+col*cellSize, originY, 1, scene.gridHeight*cellSize);
         }
         batch.setColor(Color.WHITE);
+        //creates the grid pattern
     }
 
     public void drawObject(LevelObject asset) {
@@ -98,6 +99,6 @@ public class Renderer {
 
     public void dispose() {
         batch.dispose();
-        pixel.dispose();
+        texture.dispose();
     }
 }

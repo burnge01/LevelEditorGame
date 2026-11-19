@@ -21,7 +21,7 @@ public class Scene {
     }
 
     public boolean inBounds(int cellX, int cellY) {
-        return cellX >= 0 && cellX < gridWidth && cellY >= 0 && cellY < gridHeight;
+        return (cellX >= 0 && cellX < gridWidth) && (cellY >= 0 && cellY < gridHeight);
     }
 
     public LevelObject getObjectAt(int cellX, int cellY) {

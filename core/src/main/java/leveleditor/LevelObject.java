@@ -15,6 +15,6 @@ public class LevelObject {
     }
 
     public boolean contains(int cellX, int cellY) {
-        return cellX >= gridX && cellX < gridX+gridWidth && cellY >= gridY && cellY < gridY+gridHeight;
+        return (cellX >= gridX && cellX < gridX+gridWidth) && (cellY >= gridY && cellY < gridY+gridHeight);
     }
 }

@@ -87,16 +87,17 @@ public class EditorScreen extends ScreenAdapter {
                 Vector2 mouse = renderer.window(windowX, windowY);
                 if (middle) {
                     renderer.cameraX -= mouse.x-lastPosX;
-                    renderer.cameraY -= mouse.y-lastPosY;
+                    renderer.cameraY -= mouse.y-lastPosY; //-= because dragging should move the opposite direction
                     lastPosX = mouse.x;
                     lastPosY = mouse.y;
                 } else if (placingAsset) {
                     currentX = MathUtils.clamp(getCellX(mouse.x), 0, scene.gridWidth-1);
                     currentY = MathUtils.clamp(getCellY(mouse.y), 0, scene.gridHeight-1);
+                    //drag to increase asset size during placement, clamp keeps it in the grid
                 } else if (moving != null) {
                     moving.gridX = MathUtils.clamp(getCellX(mouse.x)-grabX, 0, scene.gridWidth-moving.gridWidth);
                     moving.gridY = MathUtils.clamp(getCellY(mouse.y)-grabY, 0, scene.gridHeight-moving.gridHeight);
-                    //keeps moved objects in the scene
+                    //clamp keeps moved objects in the level grid
                 }
                 return true;
             }
@@ -106,7 +107,7 @@ public class EditorScreen extends ScreenAdapter {
     private AssetType buttonAt(Vector2 point) {
         AssetType[] types = AssetType.values();
         for (int i = 0; i < types.length; i++) {
-            float y = getButtonY(i);
+            float y = buttonTop-(i+1)*buttonH-i*buttonGap;
             if (point.x >= buttonX && point.x <= buttonX+buttonW && point.y >= y && point.y <= y+buttonH) return types[i];
         }
         return null;
@@ -130,8 +131,8 @@ public class EditorScreen extends ScreenAdapter {
 
         AssetType[] types = AssetType.values();
         for (int i = 0; i < types.length; i++) {
-            if (types[i] == active) renderer.outline(buttonX, getButtonY(i), buttonW, buttonH, 1, 0, 0, 0, 1);
-            renderer.rectangle(buttonX, getButtonY(i), buttonW, buttonH, types[i].color.r, types[i].color.g, types[i].color.b, 1);
+            if (types[i] == active) renderer.outline(buttonX, buttonTop-(i+1)*buttonH-i*buttonGap, buttonW, buttonH, 1, 0, 0, 0, 1);
+            renderer.rectangle(buttonX, buttonTop-(i+1)*buttonH-i*buttonGap, buttonW, buttonH, types[i].color.r, types[i].color.g, types[i].color.b, 1);
         }
 
         renderer.end();
@@ -142,15 +143,13 @@ public class EditorScreen extends ScreenAdapter {
         renderer.resize(width, height);
     }
 
-    private float getButtonY(int i) {
-        return buttonTop-(i+1)*buttonH-i*buttonGap;
-    }
-
     private int getCellX(float x) {
         return (int) Math.floor((x-Renderer.gridX+renderer.cameraX)/ cellSize);
+        //find grid of coordinate x
     }
 
     private int getCellY(float y) {
         return (int) Math.floor((y-Renderer.gridY+renderer.cameraY)/ cellSize);
+        //find grid of coordinate y
     }
 }
