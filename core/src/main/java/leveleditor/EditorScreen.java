@@ -107,10 +107,11 @@ public class EditorScreen extends ScreenAdapter {
     private AssetType buttonAt(Vector2 point) {
         AssetType[] types = AssetType.values();
         float y = buttonTop-buttonH;
-        for (AssetType type: types) {
-            if (point.x >= buttonX && point.x <= buttonX + buttonW && point.y >= y && point.y <= y + buttonH)
+        for (AssetType type : types) {
+            if (point.x >= buttonX && point.x <= buttonX+buttonW && point.y >= y && point.y <= y+buttonH) {
                 return type;
-            y -= buttonH + buttonGap;
+            }
+            y -= buttonH+buttonGap;
         }
         return null;
     }
@@ -133,10 +134,12 @@ public class EditorScreen extends ScreenAdapter {
 
         AssetType[] types = AssetType.values();
         float y = buttonTop-buttonH;
-        for (AssetType type: types) {
-            if (type == active) renderer.outline(buttonX, y, buttonW, buttonH, 1, 0, 0, 0, 1);
+        for (AssetType type : types) {
+            if (type == active) {
+                renderer.outline(buttonX, y, buttonW, buttonH, 1, 0, 0, 0, 1);
+            }
             renderer.rectangle(buttonX, y, buttonW, buttonH, type.color.r, type.color.g, type.color.b, 1);
-            y -= buttonH + buttonGap;
+            y -= buttonH+buttonGap;
         }
 
         renderer.end();
@@ -148,12 +151,12 @@ public class EditorScreen extends ScreenAdapter {
     }
 
     private int getCellX(float x) {
-        return (int) Math.floor((x-Renderer.gridX+renderer.cameraX)/ cellSize);
+        return (int) Math.floor((x-Renderer.gridX+renderer.cameraX)/cellSize);
         //find grid of coordinate x
     }
 
     private int getCellY(float y) {
-        return (int) Math.floor((y-Renderer.gridY+renderer.cameraY)/ cellSize);
+        return (int) Math.floor((y-Renderer.gridY+renderer.cameraY)/cellSize);
         //find grid of coordinate y
     }
 }

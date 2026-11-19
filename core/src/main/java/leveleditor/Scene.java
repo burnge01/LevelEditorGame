@@ -26,7 +26,9 @@ public class Scene {
 
     public LevelObject getObjectAt(int cellX, int cellY) {
         for (int i = level.size()-1; i >= 0; i--) { //selects frontmost object
-            if (level.get(i).contains(cellX, cellY)) return level.get(i);
+            if (level.get(i).contains(cellX, cellY)) {
+                return level.get(i);
+            }
         }
         return null;
     }
