@@ -4,12 +4,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class Scene {
-    public final int gridWidth, gridHeight;
+    public final int gridW, gridH;
     private final List<LevelObject> level = new ArrayList<>();
 
-    public Scene(int gridWidth, int gridHeight) {
-        this.gridWidth = gridWidth;
-        this.gridHeight = gridHeight;
+    public Scene(int gridW, int gridH) {
+        this.gridW = gridW;
+        this.gridH = gridH;
     }
 
     public List<LevelObject> getObjects() {
@@ -21,7 +21,7 @@ public class Scene {
     }
 
     public boolean inBounds(int cellX, int cellY) {
-        return (cellX >= 0 && cellX < gridWidth) && (cellY >= 0 && cellY < gridHeight);
+        return (cellX >= 0 && cellX < gridW) && (cellY >= 0 && cellY < gridH);
     }
 
     public LevelObject getObjectAt(int cellX, int cellY) {

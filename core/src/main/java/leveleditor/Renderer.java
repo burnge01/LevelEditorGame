@@ -1,25 +1,30 @@
 package leveleditor;
 
-import com.badlogic.gdx.graphics.*;
-import com.badlogic.gdx.graphics.g2d.*;
-import com.badlogic.gdx.math.*;
-import com.badlogic.gdx.utils.viewport.*;
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.OrthographicCamera;
+import com.badlogic.gdx.graphics.Pixmap;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.utils.ScissorStack;
+import com.badlogic.gdx.utils.viewport.FitViewport;
+import com.badlogic.gdx.utils.viewport.Viewport;
 
 public class Renderer {
     public static final int viewportW = 1280, viewportH = 720; //window starts at 1280x720, but can be resized by the user
     public static final int cellSize = 25; //cell size, can set up mousewheel to dynamically resize if desired
     public static final int levelW = 200, levelH = 100; //natural size of the level (maybe let user choose this?)
     public static final int gridX = 30, gridY = 30, gridW = 960, gridH = 670;
-    private final Vector2 mouse = new Vector2();
-    private final Rectangle scissors = new Rectangle();
-
     public final OrthographicCamera camera = new OrthographicCamera();
     public final Viewport viewport = new FitViewport(viewportW, viewportH, camera);
     public final SpriteBatch batch = new SpriteBatch();
     public final Texture texture;
     public final Rectangle grid = new Rectangle(gridX, gridY, gridW, gridH);
     public float cameraX, cameraY;
+
+    private final Vector2 mouse = new Vector2();
+    private final Rectangle scissors = new Rectangle();
 
     public Renderer() {
         Pixmap pm = new Pixmap(1, 1, Pixmap.Format.RGB565);
@@ -63,14 +68,14 @@ public class Renderer {
 
     public void drawGrid(Scene scene) {
         float originX = toPosX(0), originY = toPosY(0);
-        rectangle(originX, originY, scene.gridWidth*cellSize, scene.gridHeight*cellSize, 1, 1, 1, 1);
+        rectangle(originX, originY, scene.gridW*cellSize, scene.gridH*cellSize, 1, 1, 1, 1);
 
         batch.setColor(0.9f, 0.9f, 0.9f, 1);
-        for (int row = 0; row <= scene.gridHeight; row++) {
-            batch.draw(texture, originX, originY+row*cellSize, scene.gridWidth*cellSize, 1);
+        for (int row = 0; row <= scene.gridH; row++) {
+            batch.draw(texture, originX, originY+row*cellSize, scene.gridW*cellSize, 1);
         }
-        for (int col = 0; col <= scene.gridWidth; col++) {
-            batch.draw(texture, originX+col*cellSize, originY, 1, scene.gridHeight*cellSize);
+        for (int col = 0; col <= scene.gridW; col++) {
+            batch.draw(texture, originX+col*cellSize, originY, 1, scene.gridH*cellSize);
         }
         batch.setColor(Color.WHITE);
         //creates the grid pattern
@@ -78,7 +83,7 @@ public class Renderer {
 
     public void drawObject(LevelObject asset) {
         Color color = asset.type.color;
-        rectangle(toPosX(asset.gridX), toPosY(asset.gridY), asset.gridWidth*cellSize, asset.gridHeight*cellSize, color.r, color.g, color.b, 1);
+        rectangle(toPosX(asset.gridX), toPosY(asset.gridY), asset.gridW*cellSize, asset.gridH*cellSize, color.r, color.g, color.b, 1);
     }
 
     public Vector2 window(int screenX, int screenY) {

@@ -4,8 +4,9 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input.Buttons;
 import com.badlogic.gdx.InputAdapter;
 import com.badlogic.gdx.ScreenAdapter;
-import com.badlogic.gdx.math.*;
-import com.badlogic.gdx.utils.*;
+import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.utils.ScreenUtils;
 
 public class EditorScreen extends ScreenAdapter {
     private static final float buttonX = 1000, buttonW = 250, buttonH = 50, buttonGap = 10, buttonTop = 700;
@@ -37,7 +38,6 @@ public class EditorScreen extends ScreenAdapter {
                         int width = Math.abs(currentX-startX)+1;
                         int height = Math.abs(currentY-startY)+1;
                         //start point and scale
-
                         scene.add(new LevelObject(active, left, bottom, width, height));
                         placingAsset = false;
                     }
@@ -83,20 +83,20 @@ public class EditorScreen extends ScreenAdapter {
             }
 
             @Override
-            public boolean touchDragged(int windowX, int windowY, int pointer) { //mouseclick drag
-                Vector2 mouse = renderer.window(windowX, windowY);
+            public boolean touchDragged(int screenX, int screenY, int pointer) { //mouseclick drag
+                Vector2 mouse = renderer.window(screenX, screenY);
                 if (middle) {
                     renderer.cameraX -= mouse.x-lastPosX;
                     renderer.cameraY -= mouse.y-lastPosY; //-= because dragging should move the opposite direction
                     lastPosX = mouse.x;
                     lastPosY = mouse.y;
                 } else if (placingAsset) {
-                    currentX = MathUtils.clamp(getCellX(mouse.x), 0, scene.gridWidth-1);
-                    currentY = MathUtils.clamp(getCellY(mouse.y), 0, scene.gridHeight-1);
+                    currentX = MathUtils.clamp(getCellX(mouse.x), 0, scene.gridW-1);
+                    currentY = MathUtils.clamp(getCellY(mouse.y), 0, scene.gridH-1);
                     //drag to increase asset size during placement, clamp keeps it in the grid
                 } else if (moving != null) {
-                    moving.gridX = MathUtils.clamp(getCellX(mouse.x)-grabX, 0, scene.gridWidth-moving.gridWidth);
-                    moving.gridY = MathUtils.clamp(getCellY(mouse.y)-grabY, 0, scene.gridHeight-moving.gridHeight);
+                    moving.gridX = MathUtils.clamp(getCellX(mouse.x)-grabX, 0, scene.gridW-moving.gridW);
+                    moving.gridY = MathUtils.clamp(getCellY(mouse.y)-grabY, 0, scene.gridH-moving.gridH);
                     //clamp keeps moved objects in the level grid
                 }
                 return true;
@@ -128,7 +128,11 @@ public class EditorScreen extends ScreenAdapter {
         }
 
         if (placingAsset) {
-            renderer.rectangle(renderer.toPosX(Math.min(startX, currentX)), renderer.toPosY(Math.min(startY, currentY)), (Math.abs(currentX-startX)+1)*cellSize, (Math.abs(currentY-startY)+1)*cellSize, 0.5f, 0.5f, 0.5f, 0.5f);
+            int left = Math.min(startX, currentX);
+            int bottom = Math.min(startY, currentY);
+            int width = Math.abs(currentX-startX)+1;
+            int height = Math.abs(currentY-startY)+1;
+            renderer.rectangle(renderer.toPosX(left), renderer.toPosY(bottom), width*cellSize, height*cellSize, 0.5f, 0.5f, 0.5f, 0.5f);
         }
         renderer.endPane();
 
