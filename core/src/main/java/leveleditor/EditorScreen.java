@@ -106,9 +106,10 @@ public class EditorScreen extends ScreenAdapter {
 
     private AssetType buttonAt(Vector2 point) {
         AssetType[] types = AssetType.values();
+        float y = buttonTop-buttonH;
         for (int i = 0; i < types.length; i++) {
-            float y = buttonTop-(i+1)*buttonH-i*buttonGap;
             if (point.x >= buttonX && point.x <= buttonX+buttonW && point.y >= y && point.y <= y+buttonH) return types[i];
+            y -= buttonH+buttonGap;
         }
         return null;
     }
@@ -130,9 +131,11 @@ public class EditorScreen extends ScreenAdapter {
         renderer.endPane();
 
         AssetType[] types = AssetType.values();
+        float y = buttonTop-buttonH;
         for (int i = 0; i < types.length; i++) {
-            if (types[i] == active) renderer.outline(buttonX, buttonTop-(i+1)*buttonH-i*buttonGap, buttonW, buttonH, 1, 0, 0, 0, 1);
-            renderer.rectangle(buttonX, buttonTop-(i+1)*buttonH-i*buttonGap, buttonW, buttonH, types[i].color.r, types[i].color.g, types[i].color.b, 1);
+            if (types[i] == active) renderer.outline(buttonX, y, buttonW, buttonH, 1, 0, 0, 0, 1);
+            renderer.rectangle(buttonX, y, buttonW, buttonH, types[i].color.r, types[i].color.g, types[i].color.b, 1);
+            y -= buttonH+buttonGap;
         }
 
         renderer.end();
