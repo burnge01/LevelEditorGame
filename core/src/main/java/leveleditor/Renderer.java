@@ -4,6 +4,8 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.GlyphLayout;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
@@ -16,15 +18,18 @@ public class Renderer {
     public static final int cellSize = 25; //cell size, can set up mousewheel to dynamically resize if desired
     public static final int levelW = 200, levelH = 100; //natural size of the level (maybe let user choose this?)
     public static final int gridX = 30, gridY = 30, gridW = 960, gridH = 670;
+    private static final float fontScale = 1f;
     public final OrthographicCamera camera = new OrthographicCamera();
     public final Viewport viewport = new FitViewport(viewportW, viewportH, camera);
     public final SpriteBatch batch = new SpriteBatch();
     public final Texture texture;
+    public final BitmapFont font = new BitmapFont();
     public final Rectangle grid = new Rectangle(gridX, gridY, gridW, gridH);
     public float cameraX, cameraY;
 
     private final Vector2 mouse = new Vector2();
     private final Rectangle scissors = new Rectangle();
+    private final GlyphLayout layout = new GlyphLayout();
 
     public Renderer() {
         Pixmap pm = new Pixmap(1, 1, Pixmap.Format.RGB565);
@@ -32,6 +37,8 @@ public class Renderer {
         pm.fill();
         texture = new Texture(pm);
         pm.dispose();
+        font.setColor(Color.BLACK);
+        font.getData().setScale(fontScale);
     }
 
     public void begin() {
@@ -51,7 +58,15 @@ public class Renderer {
     public void endPane() {
         batch.flush();
         ScissorStack.popScissors(); //prevents the buttons from being cut off
-        outline(gridX, gridY, gridW, gridH, 1, 0, 0, 0, 1);
+        outline(grid.x, grid.y, grid.width, grid.height, 1, 0, 0, 0, 1);
+    }
+
+    public void setPlayPane(boolean play) {
+        if (play) {
+            grid.set(gridX, 30, 1220, 670);
+        } else {
+            grid.set(gridX, gridY, gridW, gridH);
+        }
     }
 
     public void rectangle(float x, float y, float width, float height, float r, float g, float b, float alpha) {
@@ -86,6 +101,27 @@ public class Renderer {
         rectangle(toPosX(asset.gridX), toPosY(asset.gridY), asset.gridW*cellSize, asset.gridH*cellSize, color.r, color.g, color.b, 1);
     }
 
+    public void button(String text, float x, float y, float width, float height) {
+        rectangle(x, y, width, height, 0.85f, 0.85f, 0.85f, 1);
+        outline(x, y, width, height, 1, 0, 0, 0, 1);
+        label(text, x, y, width, height);
+    }
+
+    public void label(String text, float x, float y, float width, float height) {
+        layout.setText(font, text);
+        font.draw(batch, layout, x+(width-layout.width)/2, y+(height+layout.height)/2);
+    }
+
+    public void label(String text, float x, float y, float width, float height, float scale) {
+        font.getData().setScale(scale);
+        label(text, x, y, width, height);
+        font.getData().setScale(fontScale);
+    }
+
+    public static boolean inside(Vector2 point, float x, float y, float width, float height) {
+        return point.x >= x && point.x <= x+width && point.y >= y && point.y <= y+height;
+    }
+
     public Vector2 window(int screenX, int screenY) {
         return viewport.unproject(mouse.set(screenX, screenY));
     }
@@ -95,15 +131,16 @@ public class Renderer {
     }
 
     public float toPosX(float cellX) {
-        return gridX-cameraX+cellX*cellSize;
+        return grid.x-cameraX+cellX*cellSize;
     }
 
     public float toPosY(float cellY) {
-        return gridY-cameraY+cellY*cellSize;
+        return grid.y-cameraY+cellY*cellSize;
     }
 
     public void dispose() {
         batch.dispose();
         texture.dispose();
+        font.dispose();
     }
 }

@@ -32,4 +32,13 @@ public class Scene {
         }
         return null;
     }
+
+    public LevelObject getPlayer() {
+        for (LevelObject object : level) {
+            if (object.type == AssetType.PLAYER) {
+                return object;
+            }
+        }
+        return null;
+    }
 }

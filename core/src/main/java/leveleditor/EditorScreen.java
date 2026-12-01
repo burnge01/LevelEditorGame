@@ -2,6 +2,7 @@ package leveleditor;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input.Buttons;
+import com.badlogic.gdx.Input.Keys;
 import com.badlogic.gdx.InputAdapter;
 import com.badlogic.gdx.ScreenAdapter;
 import com.badlogic.gdx.math.MathUtils;
@@ -10,7 +11,9 @@ import com.badlogic.gdx.utils.ScreenUtils;
 
 public class EditorScreen extends ScreenAdapter {
     private static final float buttonX = 1000, buttonW = 250, buttonH = 50, buttonGap = 10, buttonTop = 700;
+    private static final String[] barLabels = {"Play", "Save / Load"};
     private static final int cellSize = Renderer.cellSize;
+    private final LevelEditorGame game;
     private final Renderer renderer;
     private final Scene scene;
     private AssetType active = AssetType.OBSTACLE;
@@ -20,15 +23,32 @@ public class EditorScreen extends ScreenAdapter {
     private int grabX, grabY;
     private boolean middle;
     private float lastPosX, lastPosY;
+    private Popup popup;
 
-    public EditorScreen(Renderer renderer, Scene scene) {
+    public EditorScreen(LevelEditorGame game, Renderer renderer, Scene scene) {
+        this.game = game;
         this.renderer = renderer;
         this.scene = scene;
     }
 
     @Override
     public void show() {
+        renderer.setPlayPane(false);
+        renderer.cameraX = renderer.cameraY = 0;
+
         Gdx.input.setInputProcessor(new InputAdapter() {
+            @Override
+            public boolean keyDown(int keycode) {
+                if (popup != null) {
+                    if (keycode == Keys.ESCAPE) {
+                        popup = null;
+                    }
+                } else if (keycode == Keys.ESCAPE || keycode == Keys.P) {
+                    popup = new PopupMenu(null, new String[]{"Resume", "Switch Mode", "Return to Menu"}, new Runnable[]{() -> popup = null, () -> startPlay(), game::showMainMenu});
+                }
+                return true;
+            }
+
             @Override
             public boolean touchUp(int screenX, int screenY, int pointer, int button) {
                 if (button == Buttons.LEFT) { //left mouse
@@ -51,6 +71,12 @@ public class EditorScreen extends ScreenAdapter {
             @Override
             public boolean touchDown(int screenX, int screenY, int pointer, int button) {
                 Vector2 mouse = renderer.window(screenX, screenY);
+                if (popup != null) {
+                    if (button == Buttons.LEFT) {
+                        popup.click(mouse);
+                    }
+                    return true;
+                }
                 if (button == Buttons.MIDDLE) { //middle mouse
                     if (renderer.grid.contains(mouse)) {
                         middle = true;
@@ -58,6 +84,11 @@ public class EditorScreen extends ScreenAdapter {
                         lastPosY = mouse.y;
                     }
                 } else if (button == Buttons.LEFT) { //left mouse
+                    int bar = barAt(mouse);
+                    if (bar == 0) {
+                        startPlay();
+                        return true;
+                    }
                     AssetType clicked = buttonAt(mouse);
                     if (clicked != null) {
                         active = clicked; //select asset type
@@ -143,10 +174,35 @@ public class EditorScreen extends ScreenAdapter {
                 renderer.outline(buttonX, y, buttonW, buttonH, 1, 0, 0, 0, 1);
             }
             renderer.rectangle(buttonX, y, buttonW, buttonH, type.color.r, type.color.g, type.color.b, 1);
+            renderer.label(type.label, buttonX, y, buttonW, buttonH);
             y -= buttonH+buttonGap;
         }
 
+        for (int i = 0; i < barLabels.length; i++) {
+            renderer.button(barLabels[i], buttonX, Renderer.gridY+i*(buttonH+buttonGap), buttonW, buttonH);
+        }
+        if (popup != null) {
+            popup.draw(renderer);
+        }
+
         renderer.end();
+    }
+
+    private int barAt(Vector2 point) {
+        for (int i = 0; i < barLabels.length; i++) {
+            if (Renderer.inside(point, buttonX, Renderer.gridY+i*(buttonH+buttonGap), buttonW, buttonH)) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    private void startPlay() {
+        if (scene.getPlayer() != null) {
+            game.showPlay(scene);
+        } else {
+            popup = new PopupMenu("No available Starting Areas on this level", new String[] {"Ok"}, new Runnable[] {() -> popup = null});
+        }
     }
 
     @Override

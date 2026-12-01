@@ -8,7 +8,19 @@ public class LevelEditorGame extends Game {
     @Override
     public void create() {
         renderer = new Renderer();
-        setScreen(new EditorScreen(renderer, new Scene(Renderer.levelW, Renderer.levelH)));
+        showMainMenu();
+    }
+
+    public void showMainMenu() {
+        setScreen(new MainMenuScreen(this, renderer));
+    }
+
+    public void showEditor(Scene scene) {
+        setScreen(new EditorScreen(this, renderer, scene));
+    }
+
+    public void showPlay(Scene scene) {
+        setScreen(new PlayScreen(this, renderer, scene));
     }
 
     @Override
