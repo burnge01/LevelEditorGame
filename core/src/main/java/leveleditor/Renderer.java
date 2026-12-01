@@ -112,12 +112,6 @@ public class Renderer {
         font.draw(batch, layout, x+(width-layout.width)/2, y+(height+layout.height)/2);
     }
 
-    public void label(String text, float x, float y, float width, float height, float scale) {
-        font.getData().setScale(scale);
-        label(text, x, y, width, height);
-        font.getData().setScale(fontScale);
-    }
-
     public static boolean inside(Vector2 point, float x, float y, float width, float height) {
         return point.x >= x && point.x <= x+width && point.y >= y && point.y <= y+height;
     }

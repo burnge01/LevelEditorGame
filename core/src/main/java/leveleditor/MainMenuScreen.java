@@ -56,7 +56,7 @@ public class MainMenuScreen extends ScreenAdapter {
         renderer.begin();
 
         renderer.outline((Renderer.viewportW-titleW)/2, titleY, titleW, titleH, 1, 0, 0, 0, 1);
-        renderer.label("Level Editor Game", (Renderer.viewportW-titleW)/2, titleY, titleW, titleH, 2);
+        renderer.label("Level Editor Game", (Renderer.viewportW-titleW)/2, titleY, titleW, titleH);
         for (int i = 0; i < labels.length; i++) {
             renderer.button(labels[i], (Renderer.viewportW-buttonW)/2, buttonTop-i*(buttonH+buttonGap), buttonW, buttonH);
         }
