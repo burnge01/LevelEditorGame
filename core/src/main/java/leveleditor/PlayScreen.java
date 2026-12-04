@@ -20,12 +20,13 @@ public class PlayScreen extends ScreenAdapter {
         this.scene = scene;
     }
 
+    //Runs when the screen becomes active
     @Override
     public void show() {
         renderer.setPlayPane(true);
         Gdx.input.setInputProcessor(new InputAdapter() {
             @Override
-            public boolean touchDown(int screenX, int screenY, int pointer, int button) {
+            public boolean touchDown(int screenX, int screenY, int pointer, int button) { //Input listener for clicks
                 if (button == Buttons.LEFT && popup != null) {
                     popup.click(renderer.window(screenX, screenY));
                 }
@@ -33,12 +34,12 @@ public class PlayScreen extends ScreenAdapter {
             }
 
             @Override
-            public boolean keyDown(int keycode) {
+            public boolean keyDown(int keycode) { //Input listener for keyboard
                 if (popup != null) {
-                    if (keycode == Keys.ESCAPE) {
+                    if (keycode == Keys.ESCAPE) { //If a pause popup is open and the key was ESC, close the popup
                         popup = null;
                     }
-                } else if (keycode == Keys.ESCAPE || keycode == Keys.P) {
+                } else if (keycode == Keys.ESCAPE || keycode == Keys.P) { //If the key was ESC or P, open the pause menu
                     popup = new PopupMenu(null, new String[] {"Resume", "Switch Mode", "Return to Menu"}, new Runnable[] {() -> popup = null, () -> game.showEditor(scene), game::showMainMenu});
                 }
                 return true;
@@ -46,6 +47,7 @@ public class PlayScreen extends ScreenAdapter {
         });
     }
 
+    //Move the camera to follow the player character (if one is present in the level)
     private void followPlayer() {
         LevelObject player = scene.getPlayer();
         if (player != null) {
@@ -56,25 +58,27 @@ public class PlayScreen extends ScreenAdapter {
         }
     }
 
+    //Draw the screen each relevant frame
     @Override
     public void render(float delta) {
-        followPlayer();
+        followPlayer(); //Move the camera to the player character
         ScreenUtils.clear(1, 1, 1, 1);
         renderer.begin();
 
         renderer.beginPane();
-        for (LevelObject asset : scene.getObjects()) {
+        for (LevelObject asset : scene.getObjects()) { //Draw each object into the scene
             renderer.drawObject(asset);
         }
         renderer.endPane();
 
-        if (popup != null) {
+        if (popup != null) { //Draw any present popup
             popup.draw(renderer);
         }
 
         renderer.end();
     }
 
+    //Resize the window when user attempts to
     @Override
     public void resize(int width, int height) {
         renderer.resize(width, height);

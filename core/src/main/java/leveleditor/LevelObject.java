@@ -14,6 +14,7 @@ public class LevelObject {
         this.gridH = height;
     }
 
+    //Returns whether a given coordinate lies inside the object's area
     public boolean contains(int cellX, int cellY) {
         return (cellX >= gridX && cellX < gridX+gridW) && (cellY >= gridY && cellY < gridY+gridH);
     }
