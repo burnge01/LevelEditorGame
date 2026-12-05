@@ -6,12 +6,17 @@ import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.GlyphLayout;
+import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.utils.ScissorStack;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
+
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
 
 public class Renderer {
     public static final int viewportW = 1280, viewportH = 720; //window starts at 1280x720, but can be resized by the user
@@ -27,6 +32,9 @@ public class Renderer {
     public final Rectangle grid = new Rectangle(gridX, gridY, gridW, gridH);
     public float cameraX, cameraY;
 
+    private Map<String, Sprite> GameSprites;
+    private final Sprite MISSING_TEXTURE = new Sprite(new Texture("Sprites/MISSING_TEXTURE.png"));
+
     private final Vector2 mouse = new Vector2();
     private final Rectangle scissors = new Rectangle();
     private final GlyphLayout layout = new GlyphLayout();
@@ -39,6 +47,30 @@ public class Renderer {
         pm.dispose();
         font.setColor(Color.BLACK);
         font.getData().setScale(fontScale);
+        loadSprites();
+    }
+
+    //Load all of game's sprite assets at start of game
+    private void loadSprites(){
+        try {
+            Map<String, Sprite> unsyncedTextures = new HashMap<>(); //Temporary storage for initial gathering of files
+
+            //Gather image files
+            unsyncedTextures.put("Brick", new Sprite(new Texture("Sprites/Brick.png")));
+            unsyncedTextures.put("EditIcon", new Sprite(new Texture("Sprites/EditIcon.png")));
+            unsyncedTextures.put("Goal", new Sprite(new Texture("Sprites/Goal.png")));
+            unsyncedTextures.put("Hazard", new Sprite(new Texture("Sprites/Hazard.png")));
+            unsyncedTextures.put("Player", new Sprite(new Texture("Sprites/Player_fr1.png")));
+            unsyncedTextures.put("ExitIcon", new Sprite(new Texture("Sprites/ExitIcon.png")));
+            unsyncedTextures.put("PlayIcon", new Sprite(new Texture("Sprites/PlayIcon.png")));
+            unsyncedTextures.put("Title", new Sprite(new Texture("Sprites/Title.png")));
+
+
+            GameSprites = Collections.synchronizedMap(unsyncedTextures); //Makes the Hashmap thread-safe
+
+        } catch (Exception e){
+            System.out.print("ERROR LOADING SPRITES:"+ e);
+        }
     }
 
     public void begin() {
@@ -69,11 +101,29 @@ public class Renderer {
         }
     }
 
+    //Draw a sprite
+    public void sprite(float x, float y, float scale, String imageName){
+        if (GameSprites.containsKey(imageName) && imageName != null) {
+            Sprite image = GameSprites.get(imageName); //Obtain sprite from dictionary
+            //Draw sprite
+            image.setPosition(x,y);
+            image.setScale(scale, scale);
+            image.draw(batch);
+        } else {
+            //Draw missing texture placeholder if desired sprite not found
+            MISSING_TEXTURE.setPosition(x,y);
+            MISSING_TEXTURE.setScale(scale, scale);
+            batch.draw(MISSING_TEXTURE, x, y);
+        }
+    }
+
+    //Draw a rectangle
     public void rectangle(float x, float y, float width, float height, float r, float g, float b, float alpha) {
         batch.setColor(r, g, b, alpha);
         batch.draw(texture, x, y, width, height);
     }
 
+    //Draws an unfilled rectangle
     public void outline(float x, float y, float width, float height, float thick, float r, float g, float b, float alpha) {
         rectangle(x-thick, y, thick, height, r, g, b, alpha);
         rectangle(x+width, y, thick, height, r, g, b, alpha);
@@ -96,9 +146,27 @@ public class Renderer {
         //creates the grid pattern
     }
 
+    //Draws a level object
     public void drawObject(LevelObject asset) {
-        Color color = asset.type.color;
-        rectangle(toPosX(asset.gridX), toPosY(asset.gridY), asset.gridW*cellSize, asset.gridH*cellSize, color.r, color.g, color.b, 1);
+        //Obtain appropriate sprite for asset type
+        String image = switch (asset.type.label) {
+            case "Player" -> "Player";
+            case "Obstacle" -> "Brick";
+            case "Hazard" -> "Hazard";
+            case "Goal" -> "Goal";
+            default -> "Missing"; //Will cause to use MISSING_SPRITE when drawing
+        };
+
+        //Draw rectangle of repeated sprites for object's dimensions
+        for (int row = 0; row < asset.gridW; row++){
+            for (int col = 0; col < asset.gridH; col++){
+                sprite(toPosX(asset.gridX)+(row*cellSize)+1, toPosY(asset.gridY)+(col*cellSize)+1, (float) cellSize / 24, image); //FIXME replace 24 with an appropriate constant for the sprite size
+            }
+        }
+
+        //Obsolete
+        //Color color = asset.type.color;
+        //rectangle(toPosX(asset.gridX), toPosY(asset.gridY), asset.gridW*cellSize, asset.gridH*cellSize, color.r, color.g, color.b, 1);
     }
 
     public void button(String text, float x, float y, float width, float height) {

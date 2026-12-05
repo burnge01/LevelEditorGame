@@ -9,6 +9,7 @@ import com.badlogic.gdx.utils.ScreenUtils;
 
 public class MainMenuScreen extends ScreenAdapter {
     private static final String[] labels = {"Level Editor", "Play", "Exit"}; //Strings for button labels; contents of this array determine which and how many buttons are present
+    private static final String[] icons = {"EditIcon", "PlayIcon", "ExitIcon"}; //Strings for names of button icons;
     private static final float buttonW = 400, buttonH = 60, buttonGap = 20, buttonTop = 360; //Button size configurations
     private static final float titleW = 500, titleH = 120, titleY = 480; //Title size configuration
     private final LevelEditorGame game;
@@ -59,10 +60,17 @@ public class MainMenuScreen extends ScreenAdapter {
         ScreenUtils.clear(1, 1, 1, 1);
         renderer.begin();
 
-        renderer.outline((Renderer.viewportW-titleW)/2, titleY, titleW, titleH, 1, 0, 0, 0, 1);
-        renderer.label("Level Editor Game", (Renderer.viewportW-titleW)/2, titleY, titleW, titleH); //Draw title
-        for (int i = 0; i < labels.length; i++) { //Draw a button for each string in the labels array
-            renderer.button(labels[i], (Renderer.viewportW-buttonW)/2, buttonTop-i*(buttonH+buttonGap), buttonW, buttonH);
+        //Draw title
+        renderer.sprite((float) (Renderer.viewportW - 168) /2, titleY, 2, "Title"); //FIXME replace 168 with appropriate global for title width
+
+        //Obsolete title drawing
+        //renderer.outline((Renderer.viewportW-titleW)/2, titleY, titleW, titleH, 1, 0, 0, 0, 1);
+        //renderer.label("Level Editor Game", (Renderer.viewportW-titleW)/2, titleY, titleW, titleH);
+
+        //Draw a button for each string in the labels array
+        for (int i = 0; i < labels.length; i++) {
+            renderer.button(labels[i], (Renderer.viewportW-buttonW)/2, buttonTop-i*(buttonH+buttonGap), buttonW, buttonH); //Draw button
+            renderer.sprite((-48 + (Renderer.viewportW - buttonW) / 2), (float) (buttonTop-i*(buttonH + buttonGap)+(0.5*buttonH)-12), 2, icons[i]); //Draw icon //FIXME replace 48 and 12 with an appropriate global for icon width
         }
 
         renderer.end();

@@ -3,6 +3,7 @@ package leveleditor;
 import com.badlogic.gdx.graphics.Color;
 
 public enum AssetType {
+    //FIXME Color member is now obsolete and can be removed
     PLAYER("Player", Color.BLUE, true), OBSTACLE("Obstacle", Color.LIGHT_GRAY, true), HAZARD("Hazard", Color.RED, false), GOAL("Goal", Color.YELLOW, false);
 
     public final String label;
