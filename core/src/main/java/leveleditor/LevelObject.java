@@ -6,6 +6,16 @@ public class LevelObject {
     public int gridX, gridY;
     public boolean hasMoved; //set by physics/renderer
 
+    //Save/Load implementation in EditorScreen.java requires the existence of a no-arg constructor for this class
+    //The following constructor after this is recommended for regular developer-use
+    public LevelObject() {
+        this.type = AssetType.OBSTACLE;
+        this.gridX = 0;
+        this.gridY = 0;
+        this.gridW = 5;
+        this.gridH = 5;
+    }
+
     public LevelObject(AssetType type, int gridX, int gridY, int width, int height) {
         this.type = type;
         this.gridX = gridX;
