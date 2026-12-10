@@ -95,7 +95,7 @@ public class PopupIO extends Popup {
         try {
             FileIO.save(scene);
         } catch (Exception e) {
-            System.out.println("Error" + e);
+            System.out.println("Error"+e);
             helper = "Error saving level";
         }
         close.run();
