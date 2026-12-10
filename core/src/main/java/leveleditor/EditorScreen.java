@@ -7,14 +7,7 @@ import com.badlogic.gdx.InputAdapter;
 import com.badlogic.gdx.ScreenAdapter;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector2;
-import com.badlogic.gdx.utils.JsonReader;
-import com.badlogic.gdx.utils.JsonWriter;
 import com.badlogic.gdx.utils.ScreenUtils;
-
-import com.badlogic.gdx.utils.Json;
-
-import java.io.*;
-import java.util.Scanner;
 
 public class EditorScreen extends ScreenAdapter {
     private static final float buttonX = 1000, buttonW = 250, buttonH = 50, buttonGap = 10, buttonTop = 700;
@@ -22,7 +15,7 @@ public class EditorScreen extends ScreenAdapter {
     private static final int cellSize = Renderer.cellSize;
     private final LevelEditorGame game;
     private final Renderer renderer;
-    private Scene scene;
+    private final Scene scene;
     private AssetType active = AssetType.OBSTACLE; //Tracks what kind of level object is "equipped" on the mouse/paintbrush; defaults to collision/wall when the editor first opens
     private boolean placingAsset; //Tracks whether the user is currently click-dragging to place an object in the level
     private int startX, startY, currentX, currentY; //Tracks the rectangle-coordinates for click-dragging to place objects
@@ -53,6 +46,22 @@ public class EditorScreen extends ScreenAdapter {
                     }
                 } else if (keycode == Keys.ESCAPE || keycode == Keys.P) { //If the key was ESC or P, open the pause menu
                     popup = new PopupMenu(null, new String[]{"Resume", "Switch Mode", "Return to Menu"}, new Runnable[]{() -> popup = null, () -> startPlay(), game::showMainMenu});
+                }
+                return true;
+            }
+
+            @Override
+            public boolean keyTyped(char character) { //Input listener for textboxes
+                if (popup != null) {
+                    popup.keyTyped(character);
+                }
+                return true;
+            }
+
+            @Override
+            public boolean scrolled(float amountX, float amountY) { //Input listener for mousewheel
+                if (popup != null) {
+                    popup.scroll((int) amountY);
                 }
                 return true;
             }
@@ -98,10 +107,10 @@ public class EditorScreen extends ScreenAdapter {
                         startPlay();
                         return true;
                     } else if (bar == 1) { //Save button
-                        saveLevel();
+                        popup = new PopupIO(scene, null, () -> popup = null);
                         return true;
                     } else if (bar == 2) { //Load button
-                        loadLevel();
+                        popup = new PopupIO(null, game::showEditor, () -> popup = null);
                         return true;
                     }
                     AssetType clicked = buttonAt(mouse);
@@ -224,51 +233,6 @@ public class EditorScreen extends ScreenAdapter {
         } else {
             popup = new PopupMenu("No available Starting Areas on this level", new String[] {"Ok"}, new Runnable[] {() -> popup = null});
         }
-    }
-
-    //Stores scene data in JSON file
-    private void saveLevel() {
-        //FIXME add I/O feedback to user
-        Json json = new Json();
-        json.setUsePrototypes(false);
-        PrintWriter outputWriter;
-        try {
-            outputWriter = new PrintWriter("testSave.json");
-        } catch (Exception e) {
-
-            System.out.println("Error" + e);
-            return;
-        }
-
-        json.setOutputType(JsonWriter.OutputType.json);
-        outputWriter.print(json.toJson(scene));
-        outputWriter.close();
-    }
-
-    //Replaces active scene with data in JSON file
-    private void loadLevel() {
-        //FIXME add I/O feedback to user
-        Scanner inputReader;
-        try {
-            inputReader = new Scanner(new File("testSave.json"));
-        } catch (Exception e){
-            System.out.println("Error" + e);
-            return;
-        }
-
-        //JsonReader inReader = new JsonReader();
-        Json json = new Json();
-
-        //Read json text
-        String jsonText = inputReader.nextLine();
-        Scene loadedScene;
-        try {
-            loadedScene = json.fromJson(Scene.class, jsonText);
-            scene = loadedScene;
-        } catch (Exception e) {
-            System.out.println("Error" + e);
-        }
-        inputReader.close();
     }
 
     //Resize the window when user attempts to

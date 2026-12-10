@@ -163,10 +163,6 @@ public class Renderer {
                 sprite(toPosX(asset.gridX)+(row*cellSize)+1, toPosY(asset.gridY)+(col*cellSize)+1, (float) cellSize / 24, image); //FIXME replace 24 with an appropriate constant for the sprite size
             }
         }
-
-        //Obsolete
-        //Color color = asset.type.color;
-        //rectangle(toPosX(asset.gridX), toPosY(asset.gridY), asset.gridW*cellSize, asset.gridH*cellSize, color.r, color.g, color.b, 1);
     }
 
     public void button(String text, float x, float y, float width, float height) {
@@ -178,6 +174,11 @@ public class Renderer {
     public void label(String text, float x, float y, float width, float height) {
         layout.setText(font, text);
         font.draw(batch, layout, x+(width-layout.width)/2, y+(height+layout.height)/2);
+    }
+
+    public void text(String text, float x, float y, float height) {
+        layout.setText(font, text);
+        font.draw(batch, layout, x+(height-layout.height)/2, y+(height+layout.height)/2);
     }
 
     public static boolean inside(Vector2 point, float x, float y, float width, float height) {

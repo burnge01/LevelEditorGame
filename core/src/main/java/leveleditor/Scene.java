@@ -5,6 +5,7 @@ import java.util.List;
 
 public class Scene {
     public final int gridW, gridH;
+    public String levelName = "Level"; //Placeholder level name
     private final List<LevelObject> level = new ArrayList<>();
 
     //Save/Load implementation in EditorScreen.java requires the existence of a no-arg constructor for this class

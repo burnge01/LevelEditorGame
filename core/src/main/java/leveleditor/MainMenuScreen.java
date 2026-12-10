@@ -11,9 +11,10 @@ public class MainMenuScreen extends ScreenAdapter {
     private static final String[] labels = {"Level Editor", "Play", "Exit"}; //Strings for button labels; contents of this array determine which and how many buttons are present
     private static final String[] icons = {"EditIcon", "PlayIcon", "ExitIcon"}; //Strings for names of button icons;
     private static final float buttonW = 400, buttonH = 60, buttonGap = 20, buttonTop = 360; //Button size configurations
-    private static final float titleW = 500, titleH = 120, titleY = 480; //Title size configuration
+    private static final float titleW = 170, titleY = 480; //Title size configuration
     private final LevelEditorGame game;
     private final Renderer renderer;
+    private Popup popup;
 
     public MainMenuScreen(LevelEditorGame game, Renderer renderer) {
         this.game = game;
@@ -30,13 +31,25 @@ public class MainMenuScreen extends ScreenAdapter {
                 if (button != Buttons.LEFT) { //Ignore this event unless it's a left-mouse click
                     return true;
                 }
+                if (popup != null) {
+                    popup.click(mouse);
+                    return true;
+                }
                 int clicked = buttonAt(mouse); //Determine which menu button was pressed (if any)
                 if (clicked == 0) { //Process button click as applicable
                     game.showEditor(new Scene(Renderer.levelW, Renderer.levelH));
                 } else if (clicked == 1) {
-                    game.showPlay(new Scene(Renderer.levelW, Renderer.levelH));
+                    popup = new PopupIO(null, game::showPlay, () -> popup = null); //Open level loading menu
                 } else if (clicked == 2) {
                     Gdx.app.exit();
+                }
+                return true;
+            }
+
+            @Override
+            public boolean scrolled(float amountX, float amountY) { //Input listener for the mouse wheel, used to scroll the level list
+                if (popup != null) {
+                    popup.scroll((int) amountY);
                 }
                 return true;
             }
@@ -61,16 +74,16 @@ public class MainMenuScreen extends ScreenAdapter {
         renderer.begin();
 
         //Draw title
-        renderer.sprite((float) (Renderer.viewportW - 168) /2, titleY, 2, "Title"); //FIXME replace 168 with appropriate global for title width
-
-        //Obsolete title drawing
-        //renderer.outline((Renderer.viewportW-titleW)/2, titleY, titleW, titleH, 1, 0, 0, 0, 1);
-        //renderer.label("Level Editor Game", (Renderer.viewportW-titleW)/2, titleY, titleW, titleH);
+        renderer.sprite((Renderer.viewportW - titleW) /2, titleY, 2, "Title");
 
         //Draw a button for each string in the labels array
         for (int i = 0; i < labels.length; i++) {
             renderer.button(labels[i], (Renderer.viewportW-buttonW)/2, buttonTop-i*(buttonH+buttonGap), buttonW, buttonH); //Draw button
             renderer.sprite((-48 + (Renderer.viewportW - buttonW) / 2), (float) (buttonTop-i*(buttonH + buttonGap)+(0.5*buttonH)-12), 2, icons[i]); //Draw icon //FIXME replace 48 and 12 with an appropriate global for icon width
+        }
+
+        if (popup != null) {
+            popup.draw(renderer);
         }
 
         renderer.end();

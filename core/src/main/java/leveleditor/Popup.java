@@ -22,4 +22,8 @@ public abstract class Popup {
     }
 
     public abstract void click(Vector2 mouse);
+
+    public void keyTyped(char character) {}
+
+    public void scroll(int amount) {}
 }
