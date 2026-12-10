@@ -1,13 +1,11 @@
 package leveleditor;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
-import com.badlogic.gdx.graphics.g2d.BitmapFont;
-import com.badlogic.gdx.graphics.g2d.GlyphLayout;
-import com.badlogic.gdx.graphics.g2d.Sprite;
-import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.g2d.*;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.utils.ScissorStack;
@@ -35,6 +33,12 @@ public class Renderer {
     private Map<String, Sprite> GameSprites;
     private final Sprite MISSING_TEXTURE = new Sprite(new Texture("Sprites/MISSING_TEXTURE.png"));
 
+    private static final int spriteSize = 24;
+    private Animation<TextureRegion> playerWalk;
+    String currentPlayerAnimation = "IDLE"; //Tracks the animation the player is currently playing
+    private float animationClock; //Keeps time elapsed for purposes of animating player
+
+
     private final Vector2 mouse = new Vector2();
     private final Rectangle scissors = new Rectangle();
     private final GlyphLayout layout = new GlyphLayout();
@@ -53,23 +57,32 @@ public class Renderer {
     //Load all of game's sprite assets at start of game
     private void loadSprites(){
         try {
-            Map<String, Sprite> unsyncedTextures = new HashMap<>(); //Temporary storage for initial gathering of files
+            Map<String, Sprite> unsyncedSprites = new HashMap<>(); //Temporary storage for initial gathering of files
 
             //Gather image files
-            unsyncedTextures.put("Brick", new Sprite(new Texture("Sprites/Brick.png")));
-            unsyncedTextures.put("EditIcon", new Sprite(new Texture("Sprites/EditIcon.png")));
-            unsyncedTextures.put("Goal", new Sprite(new Texture("Sprites/Goal.png")));
-            unsyncedTextures.put("Hazard", new Sprite(new Texture("Sprites/Hazard.png")));
-            unsyncedTextures.put("Player", new Sprite(new Texture("Sprites/Player_fr1.png")));
-            unsyncedTextures.put("ExitIcon", new Sprite(new Texture("Sprites/ExitIcon.png")));
-            unsyncedTextures.put("PlayIcon", new Sprite(new Texture("Sprites/PlayIcon.png")));
-            unsyncedTextures.put("Title", new Sprite(new Texture("Sprites/Title.png")));
+            unsyncedSprites.put("Brick", new Sprite(new Texture("Sprites/Brick.png")));
+            unsyncedSprites.put("EditIcon", new Sprite(new Texture("Sprites/EditIcon.png")));
+            unsyncedSprites.put("Goal", new Sprite(new Texture("Sprites/Goal.png")));
+            unsyncedSprites.put("Hazard", new Sprite(new Texture("Sprites/Hazard.png")));
+            unsyncedSprites.put("Player", new Sprite(new Texture("Sprites/Player_Idle.png")));
+            unsyncedSprites.put("Player_Jump", new Sprite(new Texture("Sprites/Player_Jump.png")));
+            unsyncedSprites.put("ExitIcon", new Sprite(new Texture("Sprites/ExitIcon.png")));
+            unsyncedSprites.put("PlayIcon", new Sprite(new Texture("Sprites/PlayIcon.png")));
+            unsyncedSprites.put("Title", new Sprite(new Texture("Sprites/Title.png")));
+            GameSprites = Collections.synchronizedMap(unsyncedSprites); //Makes the Hashmap thread-safe
 
+            //Prepare animation materials for player's walk cycle
+            int PLAYER_SHEET_COLS = 5;
+            Texture walkSheet = new Texture("Sprites/Player_Running.png"); //NOTE: All sprites in Player's spritesheet should be on the same/only row.
+            TextureRegion[][] tmp = TextureRegion.split(walkSheet,walkSheet.getWidth()/ PLAYER_SHEET_COLS, walkSheet.getHeight());
+            TextureRegion[] walkFrames = new TextureRegion[PLAYER_SHEET_COLS];
+            System.arraycopy(tmp[0], 0, walkFrames, 0, PLAYER_SHEET_COLS);
+            playerWalk = new Animation<TextureRegion>(0.025f, walkFrames);
 
-            GameSprites = Collections.synchronizedMap(unsyncedTextures); //Makes the Hashmap thread-safe
+            animationClock = 0f;
 
         } catch (Exception e){
-            System.out.print("ERROR LOADING SPRITES:"+ e);
+            System.out.print("ERROR LOADING SPRITES: " + e + "\n");
         }
     }
 
@@ -101,22 +114,6 @@ public class Renderer {
         }
     }
 
-    //Draw a sprite
-    public void sprite(float x, float y, float scale, String imageName){
-        if (GameSprites.containsKey(imageName) && imageName != null) {
-            Sprite image = GameSprites.get(imageName); //Obtain sprite from dictionary
-            //Draw sprite
-            image.setPosition(x,y);
-            image.setScale(scale, scale);
-            image.draw(batch);
-        } else {
-            //Draw missing texture placeholder if desired sprite not found
-            MISSING_TEXTURE.setPosition(x,y);
-            MISSING_TEXTURE.setScale(scale, scale);
-            batch.draw(MISSING_TEXTURE, x, y);
-        }
-    }
-
     //Draw a rectangle
     public void rectangle(float x, float y, float width, float height, float r, float g, float b, float alpha) {
         batch.setColor(r, g, b, alpha);
@@ -131,6 +128,7 @@ public class Renderer {
         rectangle(x-thick, y+height, width+thick*2, thick, r, g, b, alpha);
     }
 
+    //Creates the grid pattern
     public void drawGrid(Scene scene) {
         float originX = toPosX(0), originY = toPosY(0);
         rectangle(originX, originY, scene.gridW*cellSize, scene.gridH*cellSize, 1, 1, 1, 1);
@@ -143,10 +141,9 @@ public class Renderer {
             batch.draw(texture, originX+col*cellSize, originY, 1, scene.gridH*cellSize);
         }
         batch.setColor(Color.WHITE);
-        //creates the grid pattern
     }
 
-    //Draws a level object
+    //Draws a static level object
     public void drawObject(LevelObject asset) {
         //Obtain appropriate sprite for asset type
         String image = switch (asset.type.label) {
@@ -154,14 +151,58 @@ public class Renderer {
             case "Obstacle" -> "Brick";
             case "Hazard" -> "Hazard";
             case "Goal" -> "Goal";
-            default -> "Missing"; //Will cause to use MISSING_SPRITE when drawing
+            default -> "MISSING"; //Will cause sprite() to use MISSING_SPRITE when drawing
         };
 
         //Draw rectangle of repeated sprites for object's dimensions
         for (int row = 0; row < asset.gridW; row++){
             for (int col = 0; col < asset.gridH; col++){
-                sprite(toPosX(asset.gridX)+(row*cellSize)+1, toPosY(asset.gridY)+(col*cellSize)+1, (float) cellSize / 24, image); //FIXME replace 24 with an appropriate constant for the sprite size
+                sprite(toPosX(asset.gridX)+(row*cellSize)+1, toPosY(asset.gridY)+(col*cellSize)+1, (float) cellSize / spriteSize, image);
             }
+        }
+    }
+
+    //Draw a sprite/image
+    public void sprite(float x, float y, float scale, String imageName){
+        if (!imageName.equals("MISSING") && GameSprites.containsKey(imageName)) {
+            Sprite image = GameSprites.get(imageName); //Obtain sprite from dictionary
+            //Draw sprite
+            image.setPosition(x,y);
+            image.setScale(scale, scale);
+            image.draw(batch);
+        } else {
+            //Draw missing texture placeholder if desired sprite not found or args explicitly ask for missing texture
+            MISSING_TEXTURE.setPosition(x,y);
+            MISSING_TEXTURE.setScale(scale, scale);
+            batch.draw(MISSING_TEXTURE, x, y);
+        }
+    }
+
+    //Draw animated player character (for use in play screen)
+    public void drawPlayer(LevelObject player, String newAnimation){
+        if (newAnimation.equals(currentPlayerAnimation)){
+            animationClock += Gdx.graphics.getDeltaTime(); //Accumulate elapsed animation time
+        } else {
+            currentPlayerAnimation = newAnimation;
+            animationClock = 0; //Play animation from first frame if changing animations
+        }
+
+        //Ready coordinates for where player should be drawn
+        float x = toPosX(player.gridX)+1;
+        float y = toPosY(player.gridY)+1;
+        float scale = (float) cellSize / spriteSize;
+
+        //Draw texture as appropriate for current animation or static frame
+        switch (currentPlayerAnimation) {
+            case "IDLE":
+                sprite(x, y, scale, "Player");
+                break;
+            case "RUNNING":
+                batch.draw(playerWalk.getKeyFrame(animationClock, true), x, y);
+                break;
+            case "JUMP":
+                sprite(x, y, scale, "Player_Jump");
+                break;
         }
     }
 

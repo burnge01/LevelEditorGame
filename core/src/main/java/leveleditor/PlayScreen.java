@@ -14,6 +14,8 @@ public class PlayScreen extends ScreenAdapter {
     private final Scene scene;
     private Popup popup;
 
+    private String currentPlayerAnimation = "RUNNING"; //Should be set to either "IDLE", "RUNNING", or "JUMPING" whenever the player's animation changes
+
     public PlayScreen(LevelEditorGame game, Renderer renderer, Scene scene) {
         this.game = game;
         this.renderer = renderer;
@@ -67,7 +69,11 @@ public class PlayScreen extends ScreenAdapter {
 
         renderer.beginPane();
         for (LevelObject asset : scene.getObjects()) { //Draw each object into the scene
-            renderer.drawObject(asset);
+            if (asset.type != AssetType.PLAYER) {
+                renderer.drawObject(asset);
+            } else {
+                renderer.drawPlayer(asset, currentPlayerAnimation);
+            }
         }
         renderer.endPane();
 
