@@ -8,7 +8,7 @@ public class Scene {
     public String levelName = "Level"; //Placeholder level name
     private final List<LevelObject> level = new ArrayList<>();
 
-    //Save/Load implementation in EditorScreen.java requires the existence of a no-arg constructor for this class
+    //Save/Load implementation in FileIO.java requires the existence of a no-arg constructor for this class
     //The following constructor after this is recommended for regular developer-use
     public Scene(){
         this.gridW = 100;

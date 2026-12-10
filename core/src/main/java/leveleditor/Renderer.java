@@ -188,8 +188,8 @@ public class Renderer {
         }
 
         //Ready coordinates for where player should be drawn
-        float x = toPosX(player.gridX)+1;
-        float y = toPosY(player.gridY)+1;
+        float x = toPosX(player.posX)+1;
+        float y = toPosY(player.posY)+1;
         float scale = (float) cellSize / spriteSize;
 
         //Draw texture as appropriate for current animation or static pose

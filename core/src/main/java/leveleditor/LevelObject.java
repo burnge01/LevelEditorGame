@@ -4,9 +4,10 @@ public class LevelObject {
     public final AssetType type;
     public final int gridW, gridH; //cell width and height of an object
     public int gridX, gridY;
-    public boolean hasMoved; //set by physics/renderer
+    public transient float posX, posY, velX, velY; //Player position and velocity
+    public transient boolean onGround;
 
-    //Save/Load implementation in EditorScreen.java requires the existence of a no-arg constructor for this class
+    //Save/Load implementation in FileIO.java requires the existence of a no-arg constructor for this class
     //The following constructor after this is recommended for regular developer-use
     public LevelObject() {
         this.type = AssetType.OBSTACLE;

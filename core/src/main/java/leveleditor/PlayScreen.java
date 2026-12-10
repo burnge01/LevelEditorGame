@@ -13,6 +13,8 @@ public class PlayScreen extends ScreenAdapter {
     private final Renderer renderer;
     private final Scene scene;
     private Popup popup;
+    private final Physics physics;
+    private float time;
 
     private String currentPlayerAnimation = "RUNNING"; //Should be set to either "IDLE", "RUNNING", or "JUMPING" whenever the player's animation changes
 
@@ -20,6 +22,7 @@ public class PlayScreen extends ScreenAdapter {
         this.game = game;
         this.renderer = renderer;
         this.scene = scene;
+        physics = new Physics(scene);
     }
 
     //Runs when the screen becomes active
@@ -53,8 +56,8 @@ public class PlayScreen extends ScreenAdapter {
     private void followPlayer() {
         LevelObject player = scene.getPlayer();
         if (player != null) {
-            renderer.cameraX = (player.gridX+player.gridW/2f) * Renderer.cellSize-renderer.grid.width/2;
-            renderer.cameraY = (player.gridY+player.gridH/2f) * Renderer.cellSize-renderer.grid.height/2;
+            renderer.cameraX = (player.posX+player.gridW/2f) * Renderer.cellSize-renderer.grid.width/2;
+            renderer.cameraY = (player.posY+player.gridH/2f) * Renderer.cellSize-renderer.grid.height/2;
             renderer.cameraX = MathUtils.clamp(renderer.cameraX, 0, Math.max(0, scene.gridW * Renderer.cellSize-renderer.grid.width));
             renderer.cameraY = MathUtils.clamp(renderer.cameraY, 0, Math.max(0, scene.gridH * Renderer.cellSize-renderer.grid.height));
         }
@@ -63,6 +66,24 @@ public class PlayScreen extends ScreenAdapter {
     //Draw the screen each relevant frame
     @Override
     public void render(float delta) {
+        if (popup == null && !physics.complete) {
+            time += delta;
+            physics.update(delta);
+        }
+        LevelObject player = scene.getPlayer();
+        if (player != null) {
+            if (!player.onGround) {
+                currentPlayerAnimation = "JUMP";
+            } else if (player.velX != 0) {
+                currentPlayerAnimation = "RUNNING";
+            } else {
+                currentPlayerAnimation = "IDLE";
+            }
+        }
+        if (physics.complete && popup == null) {
+            popup = new PopupMenu(String.format("Level Complete! Time: %.2fs", time), new String[] {"Switch Mode", "Return to Menu"}, new Runnable[] {() -> game.showEditor(scene), game::showMainMenu});
+            //Player reaches the goal, level complete
+        }
         followPlayer(); //Move the camera to the player character
         ScreenUtils.clear(1, 1, 1, 1);
         renderer.begin();
