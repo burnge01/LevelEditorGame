@@ -6,6 +6,7 @@ public class LevelObject {
     public int gridX, gridY;
     public transient float posX, posY, velX, velY; //Player position and velocity
     public transient boolean onGround;
+    public boolean hasMoved;
 
     //Save/Load implementation in FileIO.java requires the existence of a no-arg constructor for this class
     //The following constructor after this is recommended for regular developer-use
