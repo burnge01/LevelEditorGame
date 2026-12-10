@@ -39,7 +39,7 @@ public class MainMenuScreen extends ScreenAdapter {
                 if (clicked == 0) { //Process button click as applicable
                     game.showEditor(new Scene(Renderer.levelW, Renderer.levelH));
                 } else if (clicked == 1) {
-                    popup = new PopupIO(null, game::showPlay, () -> popup = null); //Open level loading menu
+                    popup = new PopupIO(null, game, true, () -> popup = null); //Open level loading menu
                 } else if (clicked == 2) {
                     Gdx.app.exit();
                 }

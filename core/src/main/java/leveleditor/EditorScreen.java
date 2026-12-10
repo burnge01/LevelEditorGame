@@ -109,10 +109,10 @@ public class EditorScreen extends ScreenAdapter {
                         startPlay();
                         return true;
                     } else if (bar == 1) { //Save button
-                        popup = new PopupIO(scene, null, () -> popup = null);
+                        popup = new PopupIO(scene, null, false, () -> popup = null);
                         return true;
                     } else if (bar == 2) { //Load button
-                        popup = new PopupIO(null, game::showEditor, () -> popup = null);
+                        popup = new PopupIO(null, game, false, () -> popup = null);
                         return true;
                     }
                     AssetType clicked = buttonAt(mouse);

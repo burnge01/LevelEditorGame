@@ -3,22 +3,23 @@ package leveleditor;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
-import java.util.function.Consumer;
 
 public class PopupIO extends Popup {
-    private static final float loadW = 100;
-    private static final int rows = 6, maxName = 24;
-    private final Scene scene;
-    private final Consumer<Scene> consumer;
+    private static final float loadW = 100; //Width of the load button on each level tile in the load popup
+    private static final int rows = 6, maxName = 24; //Number of levels visible (scroll to see more) and max characters per level name
+    private final Scene scene; //The scene that is to be saved
+    private final LevelEditorGame game; //To help with switching screens
+    private final boolean mode; //Which mode to put it in, true = play
     private final Runnable close;
     private final Array<String> levelNames = FileIO.list();
     private String levelName, helper;
-    private int scroll;
+    private int scroll; //To scroll the level list
 
-    public PopupIO(Scene scene, Consumer<Scene> consumer, Runnable close) {
+    public PopupIO(Scene scene, LevelEditorGame game, boolean mode, Runnable close) {
         super((scene == null ? 1+rows : 3)*(rowH+gap)+gap);
         this.scene = scene;
-        this.consumer = consumer;
+        this.game = game;
+        this.mode = mode;
         this.close = close;
         if (scene == null) {
             helper = "Load Level";
@@ -41,11 +42,13 @@ public class PopupIO extends Popup {
                 renderer.label(levelName, x+gap, rowY(1), width-gap*2, rowH);
             }
             renderer.button("Save", x+gap, rowY(2), width-gap*2, rowH);
+            //Save menu textbox and confirmation button
         } else {
             for (int i = 0; i < rows && scroll+i < levelNames.size; i++) {
                 renderer.outline(x+gap, rowY(1+i), width-gap*2, rowH, 1, 0, 0, 0, 1);
                 renderer.text(levelNames.get(scroll+i), x+gap, rowY(1+i), rowH);
                 renderer.button("Load", x+width-gap-loadW, rowY(1+i), loadW, rowH);
+                //Create each level for selection in the load popup
             }
         }
     }
@@ -59,7 +62,7 @@ public class PopupIO extends Popup {
         }
         for (int i = 0; scene == null && i < rows && scroll+i < levelNames.size; i++) {
             if (Renderer.inside(mouse, x+width-gap-loadW, rowY(1+i), loadW, rowH)) {
-                loadLevel(levelNames.get(scroll+i));
+                loadLevel(levelNames.get(scroll+i)); //Adding the scrolled amount to the clicked row gets the index of the level
                 return;
             }
         }
@@ -73,7 +76,7 @@ public class PopupIO extends Popup {
         if (character == '\b') {
             levelName = levelName.substring(0, Math.max(0, levelName.length()-1)); //Backspace
         } else if ((Character.isLetterOrDigit(character) && levelName.length() < maxName)) {
-            levelName += character; //Everything else
+            levelName += character; //Letters and digits
         }
     }
 
@@ -84,7 +87,11 @@ public class PopupIO extends Popup {
     }
 
     private void saveLevel() {
-        scene.levelName = levelName.trim();
+        scene.levelName = levelName.trim(); //Remove unnecessary spaces on either side
+        if (levelName.isEmpty()) {
+            return;
+            //No point in saving a level without a name (just makes '.json')
+        }
         try {
             FileIO.save(scene);
         } catch (Exception e) {
@@ -103,6 +110,10 @@ public class PopupIO extends Popup {
             return;
             //If anything about the level is not correct
         }
-        consumer.accept(loaded);
+        if (mode) {
+            game.showPlay(loaded);
+        } else {
+            game.showEditor(loaded);
+        }
     }
 }
