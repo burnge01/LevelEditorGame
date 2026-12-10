@@ -10,7 +10,7 @@ public class Scene {
 
     //Save/Load implementation in FileIO.java requires the existence of a no-arg constructor for this class
     //The following constructor after this is recommended for regular developer-use
-    public Scene(){
+    public Scene() {
         this.gridW = 100;
         this.gridH = 100;
     }
