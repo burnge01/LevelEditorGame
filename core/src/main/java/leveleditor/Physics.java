@@ -1,9 +1,6 @@
 package leveleditor;
 
 public class Physics {
-    private static final float tickLength = 1f/120;
-    private static final float moveSpeed = 8, jumpSpeed = 18, gravity = 45, maxFall = 20;
-
     public boolean complete; //Player reaches the goal
     private final Scene scene;
 
