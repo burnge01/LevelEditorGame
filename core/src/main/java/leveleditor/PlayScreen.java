@@ -14,7 +14,7 @@ public class PlayScreen extends ScreenAdapter {
     private final Scene scene;
     private Popup popup;
 
-    private String currentPlayerAnimation = "IDLE"; //Should be set to either "IDLE", "RUNNING", or "JUMPING" whenever the player's animation changes
+    private String currentPlayerAnimation = "RUNNING"; //Should be set to either "IDLE", "RUNNING", or "JUMPING" whenever the player's animation changes
 
     public PlayScreen(LevelEditorGame game, Renderer renderer, Scene scene) {
         this.game = game;

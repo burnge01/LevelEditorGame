@@ -198,6 +198,7 @@ public class Renderer {
                 sprite(x, y, scale, "Player");
                 break;
             case "RUNNING":
+                batch.setColor(Color.WHITE);
                 batch.draw(playerWalk.getKeyFrame(animationClock, true), x, y);
                 break;
             case "JUMP":
