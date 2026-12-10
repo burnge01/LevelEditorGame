@@ -68,7 +68,7 @@ public class PlayScreen extends ScreenAdapter {
     public void render(float delta) {
         if (popup == null && !physics.complete) {
             time += delta;
-            physics.update(delta);
+            physics.moveFrame(delta);
         }
         LevelObject player = scene.getPlayer();
         if (player != null) {
