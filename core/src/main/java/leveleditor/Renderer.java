@@ -17,6 +17,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class Renderer {
+    //Window, cell, and other basic configurations
     public static final int viewportW = 1280, viewportH = 720; //window starts at 1280x720, but can be resized by the user
     public static final int cellSize = 25; //cell size, can set up mousewheel to dynamically resize if desired
     public static final int levelW = 200, levelH = 100; //natural size of the level (maybe let user choose this?)
@@ -25,19 +26,18 @@ public class Renderer {
     public final OrthographicCamera camera = new OrthographicCamera();
     public final Viewport viewport = new FitViewport(viewportW, viewportH, camera);
     public final SpriteBatch batch = new SpriteBatch();
-    public final Texture texture;
+    public final Texture texture; //"Blank" texture used for drawing plain shapes
     public final BitmapFont font = new BitmapFont();
     public final Rectangle grid = new Rectangle(gridX, gridY, gridW, gridH);
     public float cameraX, cameraY;
 
+    //Sprite and image fields
     private Map<String, Sprite> GameSprites;
     private final Sprite MISSING_TEXTURE = new Sprite(new Texture("Sprites/MISSING_TEXTURE.png"));
-
     private static final int spriteSize = 24;
-    private Animation<TextureRegion> playerWalk;
+    private Animation<TextureRegion> playerWalk; //Stores images for player's animated walk cycle
     String currentPlayerAnimation = "IDLE"; //Tracks the animation the player is currently playing
     private float animationClock; //Keeps time elapsed for purposes of animating player
-
 
     private final Vector2 mouse = new Vector2();
     private final Rectangle scissors = new Rectangle();
@@ -192,7 +192,7 @@ public class Renderer {
         float y = toPosY(player.gridY)+1;
         float scale = (float) cellSize / spriteSize;
 
-        //Draw texture as appropriate for current animation or static frame
+        //Draw texture as appropriate for current animation or static pose
         switch (currentPlayerAnimation) {
             case "IDLE":
                 sprite(x, y, scale, "Player");
@@ -206,37 +206,45 @@ public class Renderer {
         }
     }
 
+    //Draw a button texture
     public void button(String text, float x, float y, float width, float height) {
         rectangle(x, y, width, height, 0.85f, 0.85f, 0.85f, 1);
         outline(x, y, width, height, 1, 0, 0, 0, 1);
         label(text, x, y, width, height);
     }
 
+    //Draw a text label
     public void label(String text, float x, float y, float width, float height) {
         layout.setText(font, text);
         font.draw(batch, layout, x+(width-layout.width)/2, y+(height+layout.height)/2);
     }
 
+    //Returns whether a point lies within a given area
     public static boolean inside(Vector2 point, float x, float y, float width, float height) {
         return point.x >= x && point.x <= x+width && point.y >= y && point.y <= y+height;
     }
 
+    //Create window
     public Vector2 window(int screenX, int screenY) {
         return viewport.unproject(mouse.set(screenX, screenY));
     }
 
+    //Resize window
     public void resize(int width, int height) {
         viewport.update(width, height, true);
     }
 
+    //Returns global x-coordinate given a grid x-coordinate
     public float toPosX(float cellX) {
         return grid.x-cameraX+cellX*cellSize;
     }
 
+    //Returns global y-coordinate given a grid x-coordinate
     public float toPosY(float cellY) {
         return grid.y-cameraY+cellY*cellSize;
     }
 
+    //Dispose method
     public void dispose() {
         batch.dispose();
         texture.dispose();

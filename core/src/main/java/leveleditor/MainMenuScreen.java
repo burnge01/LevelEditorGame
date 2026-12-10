@@ -8,7 +8,7 @@ import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.ScreenUtils;
 
 public class MainMenuScreen extends ScreenAdapter {
-    private static final String[] labels = {"Level Editor", "Play", "Exit"}; //Strings for button labels; contents of this array determine which and how many buttons are present
+    private static final String[] labels = {"Level Editor", "Play", "Exit"}; //Strings for button labels; contents of this array help determine which and how many buttons are present
     private static final String[] icons = {"EditIcon", "PlayIcon", "ExitIcon"}; //Strings for names of button icons;
     private static final float buttonW = 400, buttonH = 60, buttonGap = 20, buttonTop = 360; //Button size configurations
     private static final float titleW = 500, titleH = 120, titleY = 480; //Title size configuration

@@ -17,7 +17,7 @@ import java.util.Scanner;
 
 public class EditorScreen extends ScreenAdapter {
     private static final float buttonX = 1000, buttonW = 250, buttonH = 50, buttonGap = 10, buttonTop = 700;
-    private static final String[] barLabels = {"Play", "Save", "Load"};
+    private static final String[] barLabels = {"Play", "Save", "Load"}; //Strings for button labels; contents of this array determine which and how many buttons are present
     private static final int cellSize = Renderer.cellSize;
     private final LevelEditorGame game;
     private final Renderer renderer;
