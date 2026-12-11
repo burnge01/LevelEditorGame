@@ -13,13 +13,19 @@ public class Physics {
     private static final float AIR_FRICTION = 20.0f;
 
     private static final float GRAVITY = 38.0f;
-    private static final float JUMP_VELOCITY = 16.5f;   // ~3.58 cells max jump height
+    private static final float JUMP_VELOCITY = 16.5f;      // ~3.58 cells max jump height
     private static final float JUMP_CUT_MULTIPLIER = 2.2f; // Extra gravity when jump key is released early
     private static final float MAX_FALL_SPEED = 24.0f;
 
-    private static final float COYOTE_TIME = 0.08f;     // Grace period to jump after walking off a ledge
-    private static final float MAX_DELTA = 0.05f;       // Prevents tunneling on frame spikes
-    private static final float STOP_EPSILON = 0.05f;    // Snaps velX to 0 so PlayScreen triggers IDLE
+    private static final float COYOTE_TIME = 0.08f;        // Grace period to jump after walking off a ledge
+    private static final float MAX_DELTA = 0.05f;          // Prevents tunneling on frame spikes
+    private static final float STOP_EPSILON = 0.05f;       // Snaps velX to 0 so PlayScreen triggers IDLE
+
+    // Player hitbox insets in grid cells (24x24 sprite: 4px left/right, 6px top, 0px bottom)
+    private static final float PAD_LEFT = 4f / 24f;
+    private static final float PAD_RIGHT = 4f / 24f;
+    private static final float PAD_TOP = 6f / 24f;
+    private static final float PAD_BOTTOM = 0f;
 
     public boolean complete; // Player reaches the goal
     private final Scene scene;
@@ -50,7 +56,6 @@ public class Physics {
     public void moveFrame(float delta) {
         if (complete) return;
 
-        // Allow quick restart with R
         if (Gdx.input.isKeyJustPressed(Keys.R)) {
             restart();
             return;
@@ -72,7 +77,15 @@ public class Physics {
     public void move(LevelObject o) {
         float dt = frameDelta > 0 ? frameDelta : Math.min(Gdx.graphics.getDeltaTime(), MAX_DELTA);
 
-        //Horizontal Input & Acceleration
+        float padL = o.type == AssetType.PLAYER ? PAD_LEFT : 0f;
+        float padR = o.type == AssetType.PLAYER ? PAD_RIGHT : 0f;
+        float padT = o.type == AssetType.PLAYER ? PAD_TOP : 0f;
+        float padB = o.type == AssetType.PLAYER ? PAD_BOTTOM : 0f;
+
+        float hitW = o.gridW - padL - padR;
+        float hitH = o.gridH - padB - padT;
+
+        // --- 1. Horizontal Input & Acceleration ---
         int moveDir = 0;
         if (Gdx.input.isKeyPressed(Keys.A) || Gdx.input.isKeyPressed(Keys.LEFT)) moveDir -= 1;
         if (Gdx.input.isKeyPressed(Keys.D) || Gdx.input.isKeyPressed(Keys.RIGHT)) moveDir += 1;
@@ -84,7 +97,6 @@ public class Physics {
             o.velX += moveDir * accel * dt;
             o.velX = MathUtils.clamp(o.velX, -MOVE_SPEED, MOVE_SPEED);
         } else {
-            // Decelerate toward 0 and snap cleanly so PlayScreen's IDLE animation triggers
             if (Math.abs(o.velX) <= friction * dt || Math.abs(o.velX) < STOP_EPSILON) {
                 o.velX = 0;
             } else {
@@ -92,7 +104,7 @@ public class Physics {
             }
         }
 
-        //Coyote Time & Jumping
+        // --- 2. Coyote Time & Jumping ---
         if (o.onGround) {
             coyoteTimer = COYOTE_TIME;
         } else {
@@ -100,11 +112,11 @@ public class Physics {
         }
 
         boolean jumpHeld = Gdx.input.isKeyPressed(Keys.W)
-                || Gdx.input.isKeyPressed(Keys.UP)
-                || Gdx.input.isKeyPressed(Keys.SPACE);
+            || Gdx.input.isKeyPressed(Keys.UP)
+            || Gdx.input.isKeyPressed(Keys.SPACE);
         boolean jumpJustPressed = Gdx.input.isKeyJustPressed(Keys.W)
-                || Gdx.input.isKeyJustPressed(Keys.UP)
-                || Gdx.input.isKeyJustPressed(Keys.SPACE);
+            || Gdx.input.isKeyJustPressed(Keys.UP)
+            || Gdx.input.isKeyJustPressed(Keys.SPACE);
 
         if (jumpJustPressed && coyoteTimer > 0f) {
             o.velY = JUMP_VELOCITY;
@@ -112,39 +124,39 @@ public class Physics {
             coyoteTimer = 0f;
         }
 
-        //Gravity (with variable jump height)
+        // --- 3. Gravity (with variable jump height) ---
         float gravity = GRAVITY;
         if (o.velY > 0 && !jumpHeld) {
             gravity *= JUMP_CUT_MULTIPLIER;
         }
         o.velY = Math.max(o.velY - gravity * dt, -MAX_FALL_SPEED);
 
-        //Move & Resolve X Collisions
+        // --- 4. Move & Resolve X Collisions ---
         o.posX += o.velX * dt;
         for (LevelObject other : scene.getObjects()) {
             if (other == o || !other.type.isSolid) continue;
             float ox = getX(other);
             float oy = getY(other);
-            if (overlaps(o.posX, o.posY, o.gridW, o.gridH, ox, oy, other.gridW, other.gridH)) {
+            if (overlaps(o.posX + padL, o.posY + padB, hitW, hitH, ox, oy, other.gridW, other.gridH)) {
                 if (o.velX > 0) {
-                    o.posX = ox - o.gridW;
+                    o.posX = ox - o.gridW + padR;
                 } else if (o.velX < 0) {
-                    o.posX = ox + other.gridW;
+                    o.posX = ox + other.gridW - padL;
                 }
                 o.velX = 0;
             }
         }
 
-        // Keep player inside horizontal level bounds
-        if (o.posX < 0) {
-            o.posX = 0;
+        // Keep player hitbox inside horizontal level bounds
+        if (o.posX + padL < 0) {
+            o.posX = -padL;
             o.velX = 0;
-        } else if (o.posX > scene.gridW - o.gridW) {
-            o.posX = scene.gridW - o.gridW;
+        } else if (o.posX + o.gridW - padR > scene.gridW) {
+            o.posX = scene.gridW - o.gridW + padR;
             o.velX = 0;
         }
 
-        //Move & Resolve Y Collisions
+        // --- 5. Move & Resolve Y Collisions ---
         o.posY += o.velY * dt;
         o.onGround = false;
 
@@ -152,12 +164,12 @@ public class Physics {
             if (other == o || !other.type.isSolid) continue;
             float ox = getX(other);
             float oy = getY(other);
-            if (overlaps(o.posX, o.posY, o.gridW, o.gridH, ox, oy, other.gridW, other.gridH)) {
+            if (overlaps(o.posX + padL, o.posY + padB, hitW, hitH, ox, oy, other.gridW, other.gridH)) {
                 if (o.velY > 0) {
-                    o.posY = oy - o.gridH;
+                    o.posY = oy - o.gridH + padT;
                     o.velY = 0;
                 } else if (o.velY < 0) {
-                    o.posY = oy + other.gridH;
+                    o.posY = oy + other.gridH - padB;
                     o.velY = 0;
                     o.onGround = true;
                 }
@@ -165,21 +177,21 @@ public class Physics {
         }
 
         // Clamp ceiling; restart if player falls below the bottom of the level
-        if (o.posY > scene.gridH - o.gridH) {
-            o.posY = scene.gridH - o.gridH;
+        if (o.posY + o.gridH - padT > scene.gridH) {
+            o.posY = scene.gridH - o.gridH + padT;
             if (o.velY > 0) o.velY = 0;
-        } else if (o.posY + o.gridH < 0) {
+        } else if (o.posY + o.gridH - padT < 0) {
             restart();
             restartedThisFrame = true;
             return;
         }
 
-        //Hazards & Goal
+        // --- 6. Hazards & Goal ---
         for (LevelObject other : scene.getObjects()) {
             if (other == o || other.type.isSolid) continue;
             float ox = getX(other);
             float oy = getY(other);
-            if (overlaps(o.posX, o.posY, o.gridW, o.gridH, ox, oy, other.gridW, other.gridH)) {
+            if (overlaps(o.posX + padL, o.posY + padB, hitW, hitH, ox, oy, other.gridW, other.gridH)) {
                 if (other.type == AssetType.HAZARD) {
                     restart();
                     restartedThisFrame = true;
@@ -200,8 +212,11 @@ public class Physics {
         return obj.type == AssetType.PLAYER ? obj.posY : obj.gridY;
     }
 
+    private static final float COLLISION_EPS = 1e-4f;
+
     private static boolean overlaps(float x1, float y1, float w1, float h1,
                                     float x2, float y2, float w2, float h2) {
-        return x1 < x2 + w2 && x1 + w1 > x2 && y1 < y2 + h2 && y1 + h1 > y2;
+        return x1 + COLLISION_EPS < x2 + w2 && x1 + w1 - COLLISION_EPS > x2
+            && y1 + COLLISION_EPS < y2 + h2 && y1 + h1 - COLLISION_EPS > y2;
     }
 }
