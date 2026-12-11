@@ -7,6 +7,7 @@ import com.badlogic.gdx.InputAdapter;
 import com.badlogic.gdx.ScreenAdapter;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.utils.ScreenUtils;
+import com.badlogic.gdx.graphics.FPSLogger;
 
 public class PlayScreen extends ScreenAdapter {
     private final LevelEditorGame game;
@@ -15,6 +16,7 @@ public class PlayScreen extends ScreenAdapter {
     private Popup popup;
     private final Physics physics;
     private float time;
+    private final FPSLogger fps = new FPSLogger();
 
     private String currentPlayerAnimation = "RUNNING"; //Should be set to either "IDLE", "RUNNING", or "JUMPING" whenever the player's animation changes
 
@@ -66,6 +68,7 @@ public class PlayScreen extends ScreenAdapter {
     //Draw the screen each relevant frame
     @Override
     public void render(float delta) {
+        fps.log(); //NFR-01
         if (popup == null && !physics.complete) {
             time += delta;
             physics.moveFrame(delta); //Sends time since last frame

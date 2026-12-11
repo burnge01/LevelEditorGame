@@ -111,6 +111,10 @@ public class PopupIO extends Popup {
             return;
             //If anything about the level is not correct
         }
+        if (loaded == null) {
+            helper = "Error loading level";
+            return;
+        }
         if (mode) {
             game.showPlay(loaded);
         } else {

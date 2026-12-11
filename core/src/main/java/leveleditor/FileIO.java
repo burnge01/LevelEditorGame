@@ -32,7 +32,21 @@ public class FileIO {
     }
 
     public static Scene load(String name) {
-        return new Json().fromJson(Scene.class, Gdx.files.local(folder+name+".json"));
+        Scene scene = new Json().fromJson(Scene.class, Gdx.files.local(folder+name+".json"));
         //Loads the JSON from the level selected.
+
+        if (scene.gridW != Renderer.levelW || scene.gridH != Renderer.levelH) {
+            return null;
+            //Incorrect level size
+        }
+        for (LevelObject o : scene.getObjects()) {
+            if (o.gridX < 0 || o.gridY < 0 || o.gridW < 1 || o.gridH < 1 || o.gridX > Renderer.levelW - o.gridW || o.gridY > Renderer.levelH - o.gridH) {
+                return null;
+                //Invalid object
+            }
+        }
+        //Validates the loaded level
+
+        return scene;
     }
 }
