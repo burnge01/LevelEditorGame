@@ -1,8 +1,32 @@
 package leveleditor;
 
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input.Keys;
+import com.badlogic.gdx.math.MathUtils;
+
 public class Physics {
-    public boolean complete; //Player reaches the goal
+    // Movement & physics constants (in grid cells per second)
+    private static final float MOVE_SPEED = 10.0f;
+    private static final float GROUND_ACCEL = 65.0f;
+    private static final float AIR_ACCEL = 40.0f;
+    private static final float GROUND_FRICTION = 75.0f;
+    private static final float AIR_FRICTION = 20.0f;
+
+    private static final float GRAVITY = 38.0f;
+    private static final float JUMP_VELOCITY = 16.5f;   // ~3.58 cells max jump height
+    private static final float JUMP_CUT_MULTIPLIER = 2.2f; // Extra gravity when jump key is released early
+    private static final float MAX_FALL_SPEED = 24.0f;
+
+    private static final float COYOTE_TIME = 0.08f;     // Grace period to jump after walking off a ledge
+    private static final float MAX_DELTA = 0.05f;       // Prevents tunneling on frame spikes
+    private static final float STOP_EPSILON = 0.05f;    // Snaps velX to 0 so PlayScreen triggers IDLE
+
+    public boolean complete; // Player reaches the goal
     private final Scene scene;
+
+    private float frameDelta;
+    private float coyoteTimer;
+    private boolean restartedThisFrame;
 
     public Physics(Scene scene) {
         this.scene = scene;
@@ -10,6 +34,8 @@ public class Physics {
     }
 
     public void restart() {
+        complete = false;
+        coyoteTimer = 0f;
         for (LevelObject asset : scene.getObjects()) {
             if (asset.type == AssetType.PLAYER) {
                 asset.posX = asset.gridX;
@@ -17,16 +43,165 @@ public class Physics {
                 asset.velX = 0;
                 asset.velY = 0;
                 asset.onGround = false;
-                //Move player back to their starting position
             }
         }
     }
 
     public void moveFrame(float delta) {
-        //TODO - Move through a frame. Handle Physics, Collision, Restarts.
+        if (complete) return;
+
+        // Allow quick restart with R
+        if (Gdx.input.isKeyJustPressed(Keys.R)) {
+            restart();
+            return;
+        }
+
+        frameDelta = Math.min(delta, MAX_DELTA);
+        restartedThisFrame = false;
+
+        for (LevelObject asset : scene.getObjects()) {
+            if (asset.type == AssetType.PLAYER) {
+                move(asset);
+                if (restartedThisFrame || complete) {
+                    return;
+                }
+            }
+        }
     }
 
     public void move(LevelObject o) {
-        //TODO - Move a singular object (should just be a player asset unless we add anything else that moves)
+        float dt = frameDelta > 0 ? frameDelta : Math.min(Gdx.graphics.getDeltaTime(), MAX_DELTA);
+
+        //Horizontal Input & Acceleration
+        int moveDir = 0;
+        if (Gdx.input.isKeyPressed(Keys.A) || Gdx.input.isKeyPressed(Keys.LEFT)) moveDir -= 1;
+        if (Gdx.input.isKeyPressed(Keys.D) || Gdx.input.isKeyPressed(Keys.RIGHT)) moveDir += 1;
+
+        float accel = o.onGround ? GROUND_ACCEL : AIR_ACCEL;
+        float friction = o.onGround ? GROUND_FRICTION : AIR_FRICTION;
+
+        if (moveDir != 0) {
+            o.velX += moveDir * accel * dt;
+            o.velX = MathUtils.clamp(o.velX, -MOVE_SPEED, MOVE_SPEED);
+        } else {
+            // Decelerate toward 0 and snap cleanly so PlayScreen's IDLE animation triggers
+            if (Math.abs(o.velX) <= friction * dt || Math.abs(o.velX) < STOP_EPSILON) {
+                o.velX = 0;
+            } else {
+                o.velX -= Math.signum(o.velX) * friction * dt;
+            }
+        }
+
+        //Coyote Time & Jumping
+        if (o.onGround) {
+            coyoteTimer = COYOTE_TIME;
+        } else {
+            coyoteTimer = Math.max(0f, coyoteTimer - dt);
+        }
+
+        boolean jumpHeld = Gdx.input.isKeyPressed(Keys.W)
+                || Gdx.input.isKeyPressed(Keys.UP)
+                || Gdx.input.isKeyPressed(Keys.SPACE);
+        boolean jumpJustPressed = Gdx.input.isKeyJustPressed(Keys.W)
+                || Gdx.input.isKeyJustPressed(Keys.UP)
+                || Gdx.input.isKeyJustPressed(Keys.SPACE);
+
+        if (jumpJustPressed && coyoteTimer > 0f) {
+            o.velY = JUMP_VELOCITY;
+            o.onGround = false;
+            coyoteTimer = 0f;
+        }
+
+        //Gravity (with variable jump height)
+        float gravity = GRAVITY;
+        if (o.velY > 0 && !jumpHeld) {
+            gravity *= JUMP_CUT_MULTIPLIER;
+        }
+        o.velY = Math.max(o.velY - gravity * dt, -MAX_FALL_SPEED);
+
+        //Move & Resolve X Collisions
+        o.posX += o.velX * dt;
+        for (LevelObject other : scene.getObjects()) {
+            if (other == o || !other.type.isSolid) continue;
+            float ox = getX(other);
+            float oy = getY(other);
+            if (overlaps(o.posX, o.posY, o.gridW, o.gridH, ox, oy, other.gridW, other.gridH)) {
+                if (o.velX > 0) {
+                    o.posX = ox - o.gridW;
+                } else if (o.velX < 0) {
+                    o.posX = ox + other.gridW;
+                }
+                o.velX = 0;
+            }
+        }
+
+        // Keep player inside horizontal level bounds
+        if (o.posX < 0) {
+            o.posX = 0;
+            o.velX = 0;
+        } else if (o.posX > scene.gridW - o.gridW) {
+            o.posX = scene.gridW - o.gridW;
+            o.velX = 0;
+        }
+
+        //Move & Resolve Y Collisions
+        o.posY += o.velY * dt;
+        o.onGround = false;
+
+        for (LevelObject other : scene.getObjects()) {
+            if (other == o || !other.type.isSolid) continue;
+            float ox = getX(other);
+            float oy = getY(other);
+            if (overlaps(o.posX, o.posY, o.gridW, o.gridH, ox, oy, other.gridW, other.gridH)) {
+                if (o.velY > 0) {
+                    o.posY = oy - o.gridH;
+                    o.velY = 0;
+                } else if (o.velY < 0) {
+                    o.posY = oy + other.gridH;
+                    o.velY = 0;
+                    o.onGround = true;
+                }
+            }
+        }
+
+        // Clamp ceiling; restart if player falls below the bottom of the level
+        if (o.posY > scene.gridH - o.gridH) {
+            o.posY = scene.gridH - o.gridH;
+            if (o.velY > 0) o.velY = 0;
+        } else if (o.posY + o.gridH < 0) {
+            restart();
+            restartedThisFrame = true;
+            return;
+        }
+
+        //Hazards & Goal
+        for (LevelObject other : scene.getObjects()) {
+            if (other == o || other.type.isSolid) continue;
+            float ox = getX(other);
+            float oy = getY(other);
+            if (overlaps(o.posX, o.posY, o.gridW, o.gridH, ox, oy, other.gridW, other.gridH)) {
+                if (other.type == AssetType.HAZARD) {
+                    restart();
+                    restartedThisFrame = true;
+                    return;
+                } else if (other.type == AssetType.GOAL) {
+                    complete = true;
+                    return;
+                }
+            }
+        }
+    }
+
+    private static float getX(LevelObject obj) {
+        return obj.type == AssetType.PLAYER ? obj.posX : obj.gridX;
+    }
+
+    private static float getY(LevelObject obj) {
+        return obj.type == AssetType.PLAYER ? obj.posY : obj.gridY;
+    }
+
+    private static boolean overlaps(float x1, float y1, float w1, float h1,
+                                    float x2, float y2, float w2, float h2) {
+        return x1 < x2 + w2 && x1 + w1 > x2 && y1 < y2 + h2 && y1 + h1 > y2;
     }
 }
