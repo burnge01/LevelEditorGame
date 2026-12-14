@@ -79,7 +79,7 @@ public class MainMenuScreen extends ScreenAdapter {
         //Draw a button for each string in the labels array
         for (int i = 0; i < labels.length; i++) {
             renderer.button(labels[i], (Renderer.viewportW-buttonW)/2, buttonTop-i*(buttonH+buttonGap), buttonW, buttonH); //Draw button
-            renderer.sprite((-48 + (Renderer.viewportW - buttonW) / 2), (float) (buttonTop-i*(buttonH + buttonGap)+(0.5*buttonH)-12), 2, icons[i]); //Draw icon //FIXME replace 48 and 12 with an appropriate global for icon width
+            renderer.sprite((-48 + (Renderer.viewportW - buttonW) / 2), (float) (buttonTop-i*(buttonH + buttonGap)+(0.5*buttonH)-12), 2, icons[i]); //Draw icon
         }
 
         if (popup != null) {
