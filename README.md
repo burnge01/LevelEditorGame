@@ -19,7 +19,7 @@ A simple level editor platform for users to design and play levels. Our applicat
 
 ## Installation/configuration
 
-- Either download and unzip or clone the repository.
+- Either download and unzip the zip file version repository, or clone the repository from GitHub.
 - In IntelliJ IDEA, open the project (File > Open) and select the repository folder.
 - Let sync and Gradle load.
 
@@ -31,17 +31,17 @@ Controls
 - `Place/Drag/Move Already-Placed Object`: Left Mouse (+drag)
 - `Delete Object`: Right Mouse
 - `Pan Editor`: Middle Mouse drag
-- `Control Player`: WASD, Arrow Keys, or Space Bar
+- `Control Player`: WASD or Arrow Keys, and Space Bar
 
 Build/Execution
 
-- In IntelliJ IDEA, project loaded
-- Open lwjgl > src > main > java > io.github.burnge01.lwjgl3 > Lwjgl3Launcher.java
+- In IntelliJ IDEA, project loaded.
+- Open lwjgl3 > src > main > java > io.github.burnge01.lwjgl3 > Lwjgl3Launcher.java
 - Press 'Run' above or use shortcut Shift+F10.
 
 Test
 
-- Use testing package. Manual testing required. FPS automatically logged during Play Mode.
+- Use testing package document (Deliverable 5). Manual testing required. FPS automatically logged during Play Mode in console.
 
 Sample Use
 
