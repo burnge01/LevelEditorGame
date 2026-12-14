@@ -1,33 +1,51 @@
 # LevelEditorGame
 
-A [libGDX](https://libgdx.com/) project generated with [gdx-liftoff](https://github.com/libgdx/gdx-liftoff).
+Project Title: Level Editor Game
 
-This project was generated with a template including simple application launchers and a main class extending `Game` that sets the first screen.
+A simple level editor platform for users to design and play levels. Our application includes the Editor Mode, Play Mode, and the ability to save/load designed levels.
 
-## Platforms
+- Gabe Burns - burnge01@pfw.edu
+  - Roles: Developer, Project Coordinator
+- Gabe Martinez - martgw01@pfw.edu
+  - Roles: Developer, Asset Designer
+- Lucas Wilson - wilslc01@pfw.edu
+  - Roles: Developer, Gameplay Designer
 
-- `core`: Main module with the application logic shared by all platforms.
-- `lwjgl3`: Primary desktop platform using LWJGL3; was called 'desktop' in older docs.
+## Prerequisites
 
-## Gradle
+- `JDK`: 21 (Language Level 17)
+- `IDE`: IntelliJ IDEA
+- `libGDX`: 1.14.2
 
-This project uses [Gradle](https://gradle.org/) to manage dependencies.
-The Gradle wrapper was included, so you can run Gradle tasks using `gradlew.bat` or `./gradlew` commands.
-Useful Gradle tasks and flags:
+## Installation/configuration
 
-- `--continue`: when using this flag, errors will not stop the tasks from running.
-- `--daemon`: thanks to this flag, Gradle daemon will be used to run chosen tasks.
-- `--offline`: when using this flag, cached dependency archives will be used.
-- `--refresh-dependencies`: this flag forces validation of all dependencies. Useful for snapshot versions.
-- `build`: builds sources and archives of every project.
-- `cleanEclipse`: removes Eclipse project data.
-- `cleanIdea`: removes IntelliJ project data.
-- `clean`: removes `build` folders, which store compiled classes and built archives.
-- `eclipse`: generates Eclipse project data.
-- `idea`: generates IntelliJ project data.
-- `lwjgl3:jar`: builds application's runnable jar, which can be found at `lwjgl3/build/libs`.
-- `lwjgl3:run`: starts the application.
-- `test`: runs unit tests (if any).
+- Either download and unzip or clone the repository.
+- In IntelliJ IDEA, open the project (File > Open) and select the repository folder.
+- Let sync and Gradle load.
 
-Note that most tasks that are not specific to a single project can be run with `name:` prefix, where the `name` should be replaced with the ID of a specific project.
-For example, `core:clean` removes `build` folder only from the `core` project.
+## Instructions (Build, execution, test, sample use)
+
+Controls
+
+- `Pause Menu`: Esc or P during Editor Mode or Play Mode
+- `Place/Drag/Move Already-Placed Object`: Left Mouse (+drag)
+- `Delete Object`: Right Mouse
+- `Pan Editor`: Middle Mouse drag
+- `Control Player`: WASD, Arrow Keys, or Space Bar
+
+Build/Execution
+
+- In IntelliJ IDEA, project loaded
+- Open lwjgl > src > main > java > io.github.burnge01.lwjgl3 > Lwjgl3Launcher.java
+- Press 'Run' above or use shortcut Shift+F10.
+
+Test
+
+- Use testing package. Manual testing required. FPS automatically logged during Play Mode.
+
+Sample Use
+
+- Open level editor
+- Build a floor, place player, hazards, and goal
+- Save the level, enter a name
+- Play and complete the level
